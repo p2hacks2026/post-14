@@ -13,7 +13,7 @@
     {
       "label": "ESP32: 書き込み",
       "type": "shell",
-      "command": "pkill -f logger.py; ./upload.sh",
+      "command": "pkill -f \"logger.py --label\"; ./upload.sh",
       "problemMatcher": "$gcc",
       "group": {
         "kind": "build",
@@ -24,9 +24,27 @@
       }
     },
     {
+      "label": "ESP32: 指紋のコンパイル",
+      "type": "shell",
+      "command": "arduino-cli compile --fqbn esp32:esp32:esp32 bme688_fingerprint",
+      "problemMatcher": "$gcc",
+      "options": {
+        "cwd": "${workspaceFolder}/bme688"
+      }
+    },
+    {
+      "label": "ESP32: 指紋の書き込み",
+      "type": "shell",
+      "command": "pkill -f \"logger.py --label\"; ./upload.sh bme688_fingerprint",
+      "problemMatcher": "$gcc",
+      "options": {
+        "cwd": "${workspaceFolder}/bme688"
+      }
+    },
+    {
       "label": "ログ記録",
       "type": "shell",
-      "command": "python3 -u logger.py --label ${input:label}",
+      "command": "python3 -u logger.py --label \"${input:label}\"",
       "isBackground": true,
       "problemMatcher": [],
       "options": {
