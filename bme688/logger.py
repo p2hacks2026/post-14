@@ -1,15 +1,31 @@
 #!/usr/bin/env python3
 """ESP32 のシリアル出力を表示しながら logs/ に CSV で保存する（標準ライブラリだけで動く）
-使い方: python3 logger.py [--port /dev/cu.usbserial-110] [--label perfume_a]"""
+使い方: python3 logger.py [--port /dev/cu.usbserial-110] [--label perfume_a] [--temps 400,100,...]"""
 import argparse, datetime, glob, os, termios
 
-# スケッチ bme688_fingerprint の HEATER_TEMPS と同じ
+# スケッチ bme688_fingerprint の HEATER_TEMPS と同じ（--temps の既定）
 HEATER_TEMPS = [100, 133, 166, 200, 233, 266, 300, 333, 366, 400]
 COMMON = "time,label,ms,temp_c,humidity_pct,pressure_hpa"
-HEADERS = {
-    "basic": COMMON + ",gas_kohm",
-    "fingerprint": COMMON + "".join(f",g{t}" for t in HEATER_TEMPS),
-}
+
+
+def gas_columns(temps):
+    """温度の並びからガス列の名前を作る。同じ温度の2回目以降は g100_2, g100_3 …"""
+    seen = {}
+    names = []
+    for t in temps:
+        seen[t] = seen.get(t, 0) + 1
+        names.append(f"g{t}" if seen[t] == 1 else f"g{t}_{seen[t]}")
+    return names
+
+
+def make_headers(temps):
+    return {
+        "basic": COMMON + ",gas_kohm",
+        "fingerprint": COMMON + "".join(f",{c}" for c in gas_columns(temps)),
+    }
+
+
+HEADERS = make_headers(HEATER_TEMPS)
 
 
 def parse_line(s):
@@ -33,13 +49,13 @@ def parse_line(s):
     return (kind, parts)
 
 
-def describe(kind, parts):
+def describe(kind, parts, temps=HEATER_TEMPS):
     """画面に出す1行"""
     if kind == "basic":
         _, t, h, pr, g = parts
         return f"温度 {t}℃  湿度 {h}%  気圧 {pr}hPa  ガス抵抗 {g}kΩ"
     _, t, h, _ = parts[:4]
-    gas = " ".join(f"{temp}:{float(g):.0f}" for temp, g in zip(HEATER_TEMPS, parts[4:]))
+    gas = " ".join(f"{c}:{float(g):.0f}" for c, g in zip(gas_columns(temps), parts[4:]))
     return f"温度 {t}℃ 湿度 {h}% 抵抗kΩ {gas}"
 
 
@@ -59,9 +75,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", default=(glob.glob("/dev/cu.usbserial-*") + glob.glob("/dev/cu.wchusbserial*") + glob.glob("/dev/cu.SLAB_USBtoUART*") + [""])[0])
     p.add_argument("--label", default="test")
+    p.add_argument("--temps", default=",".join(map(str, HEATER_TEMPS)),
+                   help="スケッチの HEATER_TEMPS と同じ並び（カンマ区切り、10個）")
     a = p.parse_args()
     if not a.port:
         raise SystemExit("ESP32 が見つかりません")
+    temps = [int(t) for t in a.temps.split(",")]
+    if len(temps) != len(HEATER_TEMPS):
+        raise SystemExit(f"--temps は {len(HEATER_TEMPS)} 個にしてください")
+    headers = make_headers(temps)
 
     os.makedirs("logs", exist_ok=True)
     path = f"logs/{datetime.datetime.now():%Y%m%d_%H%M%S}_{a.label}.csv"
@@ -89,8 +111,8 @@ def main():
                         continue
                     if file_kind is None:
                         file_kind = kind
-                        out.write(HEADERS[kind] + "\n")
-                    print(describe(kind, val))
+                        out.write(headers[kind] + "\n")
+                    print(describe(kind, val, temps))
                     if kind != file_kind:
                         print("# 列の形式が途中で変わったため、この行は保存しません")
                         continue
