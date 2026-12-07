@@ -1,6 +1,6 @@
 import unittest
 
-from logger import HEADERS, HEATER_TEMPS, describe, parse_line
+from logger import HEADERS, HEATER_TEMPS, describe, gas_columns, make_headers, parse_line
 
 BASIC = "12345,24.50,40.10,1013.20,85.30"
 FP = "23456,24.60,40.00,1013.10," + ",".join(f"{v:.2f}" for v in range(10, 110, 10))
@@ -40,6 +40,28 @@ class ParseLineTest(unittest.TestCase):
             FP + ",1.00",  # 列が多い
         ]:
             self.assertIsNone(parse_line(s), s)
+
+
+class GasColumnsTest(unittest.TestCase):
+    def test_default_temps(self):
+        self.assertEqual(gas_columns(HEATER_TEMPS), [f"g{t}" for t in HEATER_TEMPS])
+        self.assertEqual(make_headers(HEATER_TEMPS), HEADERS)
+
+    def test_repeated_temps(self):
+        temps = [400, 100, 100, 100, 100, 400, 200, 200, 200, 200]
+        self.assertEqual(gas_columns(temps), [
+            "g400", "g100", "g100_2", "g100_3", "g100_4",
+            "g400_2", "g200", "g200_2", "g200_3", "g200_4",
+        ])
+        header = make_headers(temps)["fingerprint"].split(",")
+        self.assertEqual(len(header), 2 + 4 + len(temps))
+        self.assertEqual(len(set(header)), len(header))
+
+    def test_describe_with_temps(self):
+        kind, parts = parse_line(FP)
+        text = describe(kind, parts, [400, 100, 100, 100, 100, 400, 200, 200, 200, 200])
+        self.assertIn("g400:10 g100:20 g100_2:30", text)
+        self.assertTrue(text.endswith("g200_4:100"))
 
 
 if __name__ == "__main__":
