@@ -384,3 +384,17 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # End of https://www.toptal.com/developers/gitignore/api/python,unity,node
+
+### post-14 ###
+# パスワード・キー（一度上げると履歴から消せない）
+secrets.h
+.env.*
+!.env.example
+.dev.vars
+
+# macOS
+.DS_Store
+
+# Claude Code の作業場所と個人設定
+.claude/worktrees/
+.claude/settings.local.json
