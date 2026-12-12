@@ -1,0 +1,9 @@
+[project]
+name = "smile-album-device"
+version = "1.0.0"
+description = "!frame の Raspberry Pi 側（笑顔の判定と撮影、R2 へのアップロード）"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

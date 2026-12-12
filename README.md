@@ -63,19 +63,19 @@ Raspberry Pi 5 に USB Webカメラの eMeet C960 をつなぎ、研究室など
 
 表紙には、最初に撮れた1枚と最新の1枚が並びます。
 
-![アルバムの表紙](smile-album/docs/images/album_cover.jpg)
+![アルバムの表紙](docs/images/album_cover.jpg)
 
 ページを開いたままにしておくと、新しい笑顔が撮れたときに次の空き枠へ写真が入ります。
 
-![新しい写真がアルバムに追加される様子](smile-album/docs/images/album_new_photo.gif)
+![新しい写真がアルバムに追加される様子](docs/images/album_new_photo.gif)
 
 写真がまだ入っていないページは、枠だけがグレーで表示されます。ページごとにレイアウトが変わり、使い続けるほど埋まっていきます。
 
-![まだ写真が入っていないページ](smile-album/docs/images/album_empty_page.jpg)
+![まだ写真が入っていないページ](docs/images/album_empty_page.jpg)
 
 管理画面では、撮れた写真を一覧で確認し、クリックでアルバムに載せるかどうかを切り替えます。
 
-![管理画面](smile-album/docs/images/admin.jpg)
+![管理画面](docs/images/admin.jpg)
 
 ## 推しポイント
 
@@ -169,7 +169,7 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 
 作り笑いでも口角は 0.8〜0.9 まで上がるので、口角だけを見ていると区別がつきません。点数のほうは自然な笑顔のときに高くなっていて、アルバムに残るのもこの区間の 4.90 点のフレームでした。
 
-![1フレームごとの判定と選ばれる瞬間](smile-album/docs/images/chart_timeline.png)
+![1フレームごとの判定と選ばれる瞬間](docs/images/chart_timeline.png)
 
 #### 自然な笑顔と作り笑いは分かれるか
 
@@ -179,7 +179,7 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 
 数字にすると、自然な笑顔と作り笑いの写真を1枚ずつ並べたとき、自然な笑顔のほうに高い値が付く割合は、口角の値だけだと100回中80回でした。笑顔の質では100回中96回になります。グラフの「見分けられる確率」はこの割合のことです。
 
-![口角の値と笑顔の質での分布の違い](smile-album/docs/images/chart_separation.png)
+![口角の値と笑顔の質での分布の違い](docs/images/chart_separation.png)
 
 #### どの値を使うか
 
@@ -187,7 +187,7 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 
 1つだけだと、一番よかった口の開きでも 0.91 でした。目の細まりと喜びの確率と口の開きを足すと 0.96 になります。本当に笑うと目も細くなるので、口元だけでなく目も見るようにしたのが効いています。
 
-![値ごとの見分けやすさ](smile-album/docs/images/chart_features.png)
+![値ごとの見分けやすさ](docs/images/chart_features.png)
 
 #### Raspberry Pi 5 で動くか
 
@@ -195,9 +195,9 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 
 顔と表情の判定は1フレームで平均 25.6ms かかり、計算上は1秒に38回ほど判定できます。実際には1秒に10回しか判定していないので、かなり余裕があります。測っている間の CPU 温度は 57〜62℃でした。
 
-![Raspberry Pi 5 での処理時間](smile-album/docs/images/chart_pi.png)
+![Raspberry Pi 5 での処理時間](docs/images/chart_pi.png)
 
-グラフは `smile-album/docs/charts` の Rust のプログラムで、`smile-album/docs/data` のデータから作っています。
+グラフは `tools/charts` の Rust のプログラムで、`docs/data` のデータから作っています。
 
 ### 使用技術
 
@@ -222,13 +222,32 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 ### ソフトウェア
 
 - Raspberry Pi OS、Python 3.13
-- Python のライブラリは mediapipe、opencv-contrib-python、numpy で、`smile-album/pi/requirements.txt` にまとめています
+- Python のライブラリは mediapipe、opencv-contrib-python、numpy で、`device/requirements.txt` にまとめています
 - アップロードに rclone、デプロイに Node.js と wrangler を使います
 - Cloudflare のアカウントで R2、Workers、Access を使います
 
 ### 起動方法
 
-Mac から `smile-album/deploy-pi.sh` を実行すると、Raspberry Pi へのコードの送信、ライブラリとモデルの準備、テスト、自動起動の登録までが行われます。R2 への接続は Raspberry Pi で `smile-album/pi/scripts/setup-r2.sh` を実行して設定し、アルバムは `smile-album/worker/deploy.sh` で Cloudflare にデプロイします。詳しい手順は `smile-album/README.md` にまとめています。
+Mac から `device/scripts/deploy.sh` を実行すると、Raspberry Pi へのコードの送信、ライブラリとモデルの準備、テスト、自動起動の登録までが行われます。R2 への接続は Raspberry Pi で `device/scripts/setup-r2.sh` を実行して設定し、アルバムは `web/scripts/deploy.sh` で Cloudflare にデプロイします。詳しい手順は `docs/setup.md` にまとめています。
+
+### ディレクトリ構成
+
+Raspberry Pi で動くものと Cloudflare で動くものを、トップのフォルダで分けています。それぞれのフォルダの README に、中のファイルの役割と使い方を書いています。
+
+```text
+.
+├── README.md        このアピールシート
+├── device/          Raspberry Pi 側（笑顔の判定と撮影、R2 へのアップロード）
+│   ├── smile_album/   Python のパッケージ（vision、selection、tools に分けている）
+│   ├── tests/         カメラなしで動くテスト
+│   ├── scripts/       配置とセットアップのスクリプト
+│   └── systemd/       常駐サービスの定義
+├── web/             Web アルバムと管理画面（Cloudflare Workers）
+│   ├── src/           Worker（API と画像の配信）
+│   └── public/        アルバムと管理画面のページ
+├── docs/            導入手順、README の画像、比較データ
+└── tools/charts/    README のグラフを作る Rust のプログラム
+```
 
 ## 開発体制
 
@@ -245,6 +264,7 @@ Mac から `smile-album/deploy-pi.sh` を実行すると、Raspberry Pi への�
 - JavaScript
 - HTML、CSS
 - シェルスクリプト
+- Rust（README のグラフ作成）
 
 ### 利用したフレームワーク・ライブラリ
 - MediaPipe（Face Landmarker）
