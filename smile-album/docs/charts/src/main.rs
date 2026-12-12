@@ -129,7 +129,7 @@ fn timeline(rows: &[Row], out: &str) -> R<()> {
     let body = header(
         &root,
         "1フレームごとの判定と、その中から選ばれる1枚",
-        "1人で自然な笑顔と作り笑いを続けて演じた約19秒の記録です。\n上で笑顔かどうかを判定し、笑顔のフレームだけに下の点数を付けて、一番高い1枚をアルバムに載せます。",
+        "自然な笑顔を8秒ほど続けてから、作り笑いに切り替えたときの記録。\n口角が 0.5 を超えている間だけ点数を付けて、一番高いフレームをアルバムに残す。",
     )?;
     let body = body.margin(0, 20, 30, 30);
     let (top, bottom) = body.split_vertically(480);
@@ -167,7 +167,7 @@ fn timeline(rows: &[Row], out: &str) -> R<()> {
     top.draw_text("作り笑い", &at(font(30, ORANGE), HPos::Center, VPos::Bottom), (lx((split + tmax) / 2.0) - top.get_base_pixel().0, ymid - top.get_base_pixel().1 - 4))?;
     c.draw_series(LineSeries::new([(0.0, 0.5), (tmax, 0.5)], ShapeStyle::from(&RGBColor(0x9c, 0x9c, 0x9c)).stroke_width(2)))?;
     c.draw_series(LineSeries::new(seq.iter().map(|r| (r.t, r.smile)), INK2.stroke_width(4)))?;
-    c.draw_series([Text::new("0.5 以上を笑顔とみなす", (2.6, 0.47), at(font(28, INK2), HPos::Left, VPos::Top))])?;
+    c.draw_series([Text::new("ここより上を笑顔として扱う", (2.6, 0.47), at(font(28, INK2), HPos::Left, VPos::Top))])?;
 
     // 下：点数
     panel_title(&bottom, "選ぶための点数（1人のとき = 3 ＋ 笑顔の質 − 減点）")?;
@@ -206,7 +206,7 @@ fn timeline(rows: &[Row], out: &str) -> R<()> {
     c.draw_series([Text::new(format!("選ばれた瞬間（{best:.2} 点）"), (bt + 0.35, best + 0.02), at(font(30, INK), HPos::Left, VPos::Bottom))])?;
     let gap = seq.iter().zip(&score).skip_while(|(_, s)| s.is_some()).skip_while(|(_, s)| s.is_none()).find(|(_, s)| s.is_none());
     if let Some((r, _)) = gap {
-        c.draw_series([Text::new("途切れた所は笑顔とみなさなかったフレーム", (r.t - 0.3, 4.12), at(font(26, INK2), HPos::Center, VPos::Top))])?;
+        c.draw_series([Text::new("線が切れている所は笑顔として扱っていない", (r.t - 0.3, 4.12), at(font(26, INK2), HPos::Center, VPos::Top))])?;
     }
     root.present()?;
     Ok(())
@@ -219,9 +219,9 @@ fn separation(nat: &[&Row], fake: &[&Row], out: &str) -> R<()> {
     let body = header(
         &root,
         "自然な笑顔と作り笑いは、どの値なら分かれるか",
-        &format!("笑顔と判定されたフレームの値の分布です。上向きが自然な笑顔 {} 枚、下向きが作り笑い {} 枚。\n山の位置がずれて重なりが少ないほど、自然な笑顔を高く評価できる値です。", nat.len(), fake.len()),
+        &format!("笑顔として扱ったフレームを、自然な笑顔 {} 枚は上向き、作り笑い {} 枚は下向きに並べた。\n上下の山がずれているほど、その値で見分けやすい。", nat.len(), fake.len()),
     )?;
-    footer(&root, "見分けられる確率は、自然な笑顔と作り笑いから1枚ずつ取り出したとき、自然な笑顔のほうが値が大きくなる確率です。")?;
+    footer(&root, "見分けられる確率は、自然な笑顔と作り笑いから1枚ずつ選んだとき、自然な笑顔のほうが高くなる割合。")?;
     let body = body.margin(0, 90, 20, 20);
     let (l, r) = body.split_horizontally(990);
 
@@ -337,9 +337,9 @@ fn features(nat: &[&Row], fake: &[&Row], out: &str) -> R<()> {
     let body = header(
         &root,
         "1つの値より、組み合わせたほうが見分けやすい",
-        "前のグラフと同じフレームで、値ごとに自然な笑顔と作り笑いを見分けられる確率を出したものです。\n0.5 は当てずっぽうと同じ、1.0 は完全に見分けられる状態です。",
+        "同じフレームで、値を1つずつ使った場合と、今の組み合わせを比べた。\n0.5 だと当てずっぽうと変わらず、1.0 なら完全に見分けられる。",
     )?;
-    footer(&root, "最初の方式は口角だけで点数を付けていました。今は口角で笑顔かどうかを決め、残り3つを足した笑顔の質で選びます。")?;
+    footer(&root, "最初は口角だけで点数を付けていた。今は口角で笑顔かどうかを決めて、残りの3つを足した値で選んでいる。")?;
     hbars(&body.margin(10, 120, 40, 40), &items, 0.5..1.0, 540, &|v| format!("{v:.1}"), 6)?;
     root.present()?;
     Ok(())
@@ -352,9 +352,9 @@ fn pi(out: &str) -> R<()> {
     let body = header(
         &root,
         "Raspberry Pi 5 でも処理には余裕がある",
-        "Raspberry Pi 5 に Web カメラ（eMeet C960）をつなぎ、1人が写った状態で20秒間計測した結果です。\n判定には 640×360 に縮小した画像を使っています。",
+        "eMeet の Web カメラをつなぎ、1人が写った状態で20秒間測った。\n判定には 640×360 に縮小した画像を使っている。",
     )?;
-    footer(&root, "顔と表情の判定は遅いときでも 31.9ms、計測中の CPU 温度は 57〜62℃でした。顔がないときは間隔をさらにあけます。")?;
+    footer(&root, "顔と表情の判定は遅いときでも 31.9ms。測っている間の CPU 温度は 57〜62℃だった。")?;
     let body = body.margin(0, 110, 20, 20);
     let (l, r) = body.split_horizontally(1000);
     l.draw_text("1フレームの判定にかかる時間（ミリ秒）", &font(32, INK), (26, 0))?;
