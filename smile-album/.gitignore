@@ -1,0 +1,6 @@
+# 笑顔アルバム：手元だけで使うもの
+pi/data/
+pi/models/
+pi/config.toml
+worker/.wrangler/
+worker/.dev.vars

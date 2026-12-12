@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smile-album",
+  // osakana-biyori.online が入っている Cloudflare アカウント（Ssk.st0205@gmail.com's Account）
+  "account_id": "ad7cb408709840ce065105f15bab695d",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "smile-album" }
+  ],
+  // osakana-biyori.online の DNS が Cloudflare で管理されている必要がある
+  "routes": [
+    { "pattern": "album.osakana-biyori.online", "custom_domain": true }
+  ],
+  // workers.dev の URL は Access で守られないので無効にしておく
+  "workers_dev": false,
+  // 管理画面（/admin）を使える人のメールアドレス。カンマ区切りで複数書ける
+  "vars": {
+    "ADMIN_EMAILS": ""
+  }
+}

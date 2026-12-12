@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smile Album</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <button class="link" id="toCover" type="button">表紙</button>
+    <span class="count" id="count"></span>
+    <button class="link" id="toLatest" type="button">最新の笑顔へ</button>
+  </header>
+
+  <main class="stage">
+    <button class="nav prev" id="prev" type="button" aria-label="前のページ">‹</button>
+    <div class="book" id="book" aria-live="polite"></div>
+    <button class="nav next" id="next" type="button" aria-label="次のページ">›</button>
+  </main>
+
+  <footer class="pager" id="pager"></footer>
+
+  <div class="toast" id="toast" hidden>
+    <span>新しい笑顔が追加されました</span>
+    <button type="button" id="toastGo">見る</button>
+  </div>
+
+  <dialog id="viewer">
+    <img id="viewerImg" alt="">
+    <p id="viewerCaption"></p>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
