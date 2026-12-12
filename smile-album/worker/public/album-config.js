@@ -1,7 +1,7 @@
 // アルバムに出す文字。ここを書き換えると表紙やページの言葉が変わる
 export const ALBUM = {
   title: "SMILE ALBUM",
-  subtitle: "ITO LAB",
+  subtitle: "SHINONOME LAB",
   // ページに1つずつ入る一言。上から順に使い、足りなくなったら最初に戻る
   phrases: [
     "Same lab, different day.",
