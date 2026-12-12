@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import signal
 import time
@@ -64,6 +65,10 @@ def main() -> None:
     size = (d["analysis_width"], d["analysis_height"])
 
     log.info("開始しました（枠 %.0f 秒）", window)
+    # 5分ごとに、各状態にいた時間と判定したフレーム数をログに書く（あとで集計するため）
+    stats = {"IDLE": 0.0, "DETECT": 0.0, "TRACK": 0.0, "analyzed": 0, "smiling": 0}
+    stats_last = time.monotonic()
+    stats_flush = time.monotonic()
     last_seq = -1
     last_debug = 0.0
     loops = 0
@@ -83,12 +88,22 @@ def main() -> None:
             motion = gate.update(small)
             faces_n = None
             last_score = None
+            now_m = time.monotonic()
+            stats[sm.state.value] += now_m - stats_last
+            stats_last = now_m
+            if now_m - stats_flush >= 300:
+                log.info("統計 %s", json.dumps({k: (round(v, 1) if isinstance(v, float) else v) for k, v in stats.items()}))
+                stats = {"IDLE": 0.0, "DETECT": 0.0, "TRACK": 0.0, "analyzed": 0, "smiling": 0}
+                stats_flush = now_m
             if sm.state in (State.DETECT, State.TRACK):
                 faces = analyzer.analyze(small)
+                stats["analyzed"] += 1
                 faces_n = len(faces)
                 last_faces = faces
                 if faces:
                     last_score = score_frame(frame, faces, cfg["score"], expression)
+                    if last_score:
+                        stats["smiling"] += 1
                     selector.offer(frame, last_score, frame_time)
             else:
                 last_faces = []
