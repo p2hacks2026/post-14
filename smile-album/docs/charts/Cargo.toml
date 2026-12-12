@@ -1,0 +1,9 @@
+[package]
+name = "smile-charts"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+plotters = { version = "0.3", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "ab_glyph", "line_series", "point_series", "svg_backend"] }
+resvg = "0.45"
