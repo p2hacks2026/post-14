@@ -264,6 +264,7 @@ Raspberry Pi で動くものと Cloudflare で動くものを、トップのフ�
 - JavaScript
 - HTML、CSS
 - シェルスクリプト
+- Rust（README のグラフ作成）
 
 ### 利用したフレームワーク・ライブラリ
 - MediaPipe（Face Landmarker）
