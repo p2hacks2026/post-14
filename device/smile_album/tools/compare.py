@@ -1,6 +1,6 @@
 """笑顔判定のモデル比較ツール（Mac で画面を見ながら使う）。
 
-  python -m smile_album.compare
+  python -m smile_album.tools.compare
 
 同じカメラ映像に対して、次の2つを同時に動かして値を並べて表示する。
   A. MediaPipe のブレンドシェイプ（口角・頬・目を細める・口の開き）
@@ -23,10 +23,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .camera import Camera
-from .config import load_config
-from .expression import ExpressionClassifier
-from .face import FaceAnalyzer
+from ..config import load_config
+from ..vision.camera import Camera
+from ..vision.expression import ExpressionClassifier
+from ..vision.face import FaceAnalyzer
 
 TAGS = {ord("1"): "natural", ord("2"): "fake", ord("3"): "hand", ord("4"): "neutral", ord("0"): None}
 COLUMNS = ["mouthSmile", "cheekSquint", "eyeSquint", "jawOpen", "blink", "fer_happy"]

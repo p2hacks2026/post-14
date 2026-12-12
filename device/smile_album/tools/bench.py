@@ -1,7 +1,7 @@
 """処理速度の計測（Pi で動くかの確認用）。
 
-  python -m smile_album.bench            # 30秒計測
-  python -m smile_album.bench --sec 60
+  python -m smile_album.tools.bench            # 30秒計測
+  python -m smile_album.tools.bench --sec 60
 
 カメラの前に1人以上座った状態で実行する。毎フレーム、TRACK 状態と同じ処理
 （縮小 → Face Landmarker → 笑顔の人だけ表情認識 → 点数）を回して、
@@ -17,11 +17,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .camera import Camera
-from .config import load_config
-from .expression import ExpressionClassifier
-from .face import FaceAnalyzer
-from .scoring import score_frame
+from ..config import load_config
+from ..selection.scoring import score_frame
+from ..vision.camera import Camera
+from ..vision.expression import ExpressionClassifier
+from ..vision.face import FaceAnalyzer
 
 
 def cpu_temp() -> float | None:

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-from .face import Face
+from ..vision.face import Face
 
 
 @dataclass

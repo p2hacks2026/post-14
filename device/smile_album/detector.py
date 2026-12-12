@@ -16,14 +16,14 @@ import cv2
 
 import os
 
-from .camera import Camera
 from .config import load_config
-from .expression import ExpressionClassifier
-from .face import FaceAnalyzer
-from .motion import MotionGate
-from .scoring import score_frame
-from .selector import BestShotSelector
+from .selection.scoring import score_frame
+from .selection.selector import BestShotSelector
 from .state import State, StateMachine
+from .vision.camera import Camera
+from .vision.expression import ExpressionClassifier
+from .vision.face import FaceAnalyzer
+from .vision.motion import MotionGate
 
 log = logging.getLogger("smile_album")
 
