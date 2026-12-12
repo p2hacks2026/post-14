@@ -230,6 +230,25 @@ Raspberry Pi の上では、撮影と判定を行う smile-detector と、アッ
 
 Mac から `device/scripts/deploy.sh` を実行すると、Raspberry Pi へのコードの送信、ライブラリとモデルの準備、テスト、自動起動の登録までが行われます。R2 への接続は Raspberry Pi で `device/scripts/setup-r2.sh` を実行して設定し、アルバムは `web/scripts/deploy.sh` で Cloudflare にデプロイします。詳しい手順は `docs/setup.md` にまとめています。
 
+### ディレクトリ構成
+
+Raspberry Pi で動くものと Cloudflare で動くものを、トップのフォルダで分けています。それぞれのフォルダの README に、中のファイルの役割と使い方を書いています。
+
+```text
+.
+├── README.md        このアピールシート
+├── device/          Raspberry Pi 側（笑顔の判定と撮影、R2 へのアップロード）
+│   ├── smile_album/   Python のパッケージ（vision、selection、tools に分けている）
+│   ├── tests/         カメラなしで動くテスト
+│   ├── scripts/       配置とセットアップのスクリプト
+│   └── systemd/       常駐サービスの定義
+├── web/             Web アルバムと管理画面（Cloudflare Workers）
+│   ├── src/           Worker（API と画像の配信）
+│   └── public/        アルバムと管理画面のページ
+├── docs/            導入手順、README の画像、比較データ
+└── tools/charts/    README のグラフを作る Rust のプログラム
+```
+
 ## 開発体制
 
 ### 役割分担
