@@ -64,7 +64,7 @@ jaw_cap = 0.15
 
 [album]
 # ベストを選ぶ枠の長さ（秒）
-window_sec = 600
+window_sec = 180
 # サムネイルの長辺(px)
 thumb_size = 400
 jpeg_quality = 90

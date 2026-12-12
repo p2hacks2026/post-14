@@ -1,4 +1,4 @@
-"""10分枠のベスト選択。
+"""一定時間（既定3分）の枠のベスト選択。
 
 最初の笑顔候補が出た時点から window_sec の枠を始め、その間の暫定ベストを1枚だけ持つ。
 枠が終わったら確定して pending/ に写真・サムネイル・メタデータを置く。
@@ -35,7 +35,7 @@ class Best:
 
 
 class BestShotSelector:
-    def __init__(self, data_dir: str | Path, window_sec: float = 600,
+    def __init__(self, data_dir: str | Path, window_sec: float = 180,
                  thumb_size: int = 400, jpeg_quality: int = 90, clock=time.time):
         self.data_dir = Path(data_dir)
         self.candidate_dir = self.data_dir / "candidate"
@@ -49,6 +49,7 @@ class BestShotSelector:
 
         self.window_start: float | None = None
         self.best: Best | None = None
+        self.candidates = 0  # この枠で候補になった（笑顔の人がいた）フレーム数
         self._dirty = False
         self._last_flush = 0.0
         self._restore()
@@ -61,7 +62,9 @@ class BestShotSelector:
         now = self.clock()
         if self.window_start is None:
             self.window_start = now
+            self.candidates = 0
             log.info("新しい枠を開始しました")
+        self.candidates += 1
         if self.best is None or score.score > self.best.score.score:
             self.best = Best(frame=frame.copy(), score=score, taken_at=taken_at or now)
             self._dirty = True
@@ -81,8 +84,10 @@ class BestShotSelector:
     def finalize(self) -> Path | None:
         """今の暫定ベストを確定して pending/ に置く。"""
         best = self.best
+        candidates = self.candidates
         self.window_start = None
         self.best = None
+        self.candidates = 0
         self._dirty = False
         if best is None:
             self._clear_candidate()
@@ -111,11 +116,13 @@ class BestShotSelector:
             "score": round(best.score.score, 3),
             "smile": round(best.score.mean_smile, 3),
             "quality": round(best.score.mean_quality, 3),
+            "candidates": candidates,
+            "facesDetail": best.score.details,
             "width": w,
             "height": h,
         })
         self._clear_candidate()
-        log.info("確定しました: %s", key)
+        log.info("確定しました: %s（候補 %d フレームから選択）", key, candidates)
         return meta
 
     def close(self) -> None:

@@ -23,7 +23,7 @@ DEFAULTS: dict = {
         "people_weight": 3.0, "eye_weight": 1.0, "happy_weight": 1.0,
         "jaw_weight": 2.0, "jaw_cap": 0.15,
     },
-    "album": {"window_sec": 600, "thumb_size": 400, "jpeg_quality": 90},
+    "album": {"window_sec": 180, "thumb_size": 400, "jpeg_quality": 90},
     "upload": {"remote": "r2:smile-album", "interval_sec": 30, "keep_uploaded_days": 7},
 }
 

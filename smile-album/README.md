@@ -1,6 +1,6 @@
 # 笑顔アルバム
 
-研究室に置いた Raspberry Pi 5 と USB Webカメラ（eMeet C960）が笑顔を見つけて撮影し、10分ごとに一番いい1枚だけを Cloudflare R2 に上げる。メンバーは Cloudflare Access でログインして `album.osakana-biyori.online` で見る。
+研究室に置いた Raspberry Pi 5 と USB Webカメラ（eMeet C960）が笑顔を見つけて撮影し、3分ごとに一番いい1枚だけを Cloudflare R2 に上げる。メンバーは Cloudflare Access でログインして `album.osakana-biyori.online` で見る。
 
 ```
 smile-album/
@@ -17,7 +17,7 @@ smile-album/
 
 Pi では2つのプロセスが別々の systemd サービスとして動く。
 
-`smile-detector` はカメラの最新フレームを受け取り、動き検知 → MediaPipe Face Landmarker で顔と表情 → ブレ・見切れの判定、の順にふるいにかけて点数を付ける。人がいない間は IDLE（動き検知だけ、2fps）、動きがあれば DETECT、顔があれば TRACK（10fps）と処理の重さを切り替える。最初の笑顔が出た時点から10分の枠を始め、その間の最高点の1枚を `data/candidate/` に持ち続け、枠が終わったら `data/pending/` に写真・サムネイル・メタデータを置く。笑顔かどうかは口角（mouthSmile）で決め、点数は「笑顔の人数 × 3 + 笑顔の質」から目つぶり・ブレ・見切れを引いたもの。笑顔の質は、目を細める値（eyeSquint）＋表情認識モデル（OpenCV Zoo の MobileFaceNet）の happy の確率＋口の開き（上限付き）で、口角の値そのものは入れない。
+`smile-detector` はカメラの最新フレームを受け取り、動き検知 → MediaPipe Face Landmarker で顔と表情 → ブレ・見切れの判定、の順にふるいにかけて点数を付ける。人がいない間は IDLE（動き検知だけ、2fps）、動きがあれば DETECT、顔があれば TRACK（10fps）と処理の重さを切り替える。最初の笑顔が出た時点から3分の枠を始め、その間の最高点の1枚を `data/candidate/` に持ち続け、枠が終わったら `data/pending/` に写真・サムネイル・メタデータを置く。笑顔かどうかは口角（mouthSmile）で決め、点数は「笑顔の人数 × 3 + 笑顔の質」から目つぶり・ブレ・見切れを引いたもの。笑顔の質は、目を細める値（eyeSquint）＋表情認識モデル（OpenCV Zoo の MobileFaceNet）の happy の確率＋口の開き（上限付き）で、口角の値そのものは入れない。
 
 `smile-uploader` は `data/pending/` を見て、rclone で R2 の `photos/` と `thumbs/` に上げ、`data/index.json` に追記してそれも上げ、終わったら `data/uploaded/` に移す。失敗したら pending に残り、次の周期でやり直す。
 

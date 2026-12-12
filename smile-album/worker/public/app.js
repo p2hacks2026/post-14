@@ -39,7 +39,8 @@ async function load() {
     } else if (fresh.length) {
       const target = latestPage();
       if (current === target || (current === target - 1 && !pageHasEmpty(current))) {
-        show(target, { highlight: new Set(fresh.map((p) => p.key)) });
+        // 同じページに増えるときはページをめくらず、新しい写真だけを動かす
+        show(target, { animate: current !== target, highlight: new Set(fresh.map((p) => p.key)) });
       } else {
         show(current, { animate: false });
         toast.hidden = false;
