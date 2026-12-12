@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mac から実行：Cloudflare にログインして、R2 バケットを用意し、アルバムをデプロイする
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 npm install --silent
 if ! npx wrangler whoami 2>/dev/null | grep -q "You are logged in"; then

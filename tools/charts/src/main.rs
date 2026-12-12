@@ -1,6 +1,7 @@
 //! README のグラフを作るプログラム。
 //!
-//!   cargo run --release -- <比較データの CSV> <出力フォルダ> <日本語フォントの TTF>
+//!   cd tools/charts
+//!   cargo run --release -- ../../docs/data/smile_compare_20261212.csv ../../docs/images <日本語フォントの TTF>
 //!
 //! README の画像は IPAex ゴシック（ipaexg.ttf）で作っている。
 //!

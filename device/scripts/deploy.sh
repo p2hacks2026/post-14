@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Mac から実行：Pi にコードを送り、セットアップ・テスト・速度計測・サービス登録までまとめて行う
-#   bash deploy-pi.sh                       （既定: dlite3@smilecam.local）
-#   bash deploy-pi.sh dlite3@172.20.10.2    （名前でつながらないとき）
+#   bash device/scripts/deploy.sh                       （既定: dlite3@smilecam.local）
+#   bash device/scripts/deploy.sh dlite3@172.20.10.2    （名前でつながらないとき）
 set -euo pipefail
 PI="${1:-dlite3@smilecam.local}"
-DIR="$(cd "$(dirname "$0")" && pwd)"
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "==> 1/3 Pi ($PI) にコードを送ります（パスワードを聞かれたら Pi のパスワード）"
 rsync -av --exclude .venv --exclude data --exclude models --exclude config.toml \
-  --exclude __pycache__ --exclude .pytest_cache "$DIR/pi/" "$PI:~/smile_cam/"
+  --exclude __pycache__ --exclude .pytest_cache "$DIR/" "$PI:~/smile_cam/"
 
 echo "==> 2/3 Pi でセットアップ、テスト、速度計測（カメラの前に座って、ときどき笑ってください）"
 ssh -t "$PI" 'set -e

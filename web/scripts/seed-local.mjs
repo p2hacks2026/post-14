@@ -1,5 +1,5 @@
 // 手元で撮った写真を、wrangler dev 用のローカル R2 に入れて、アルバムをプレビューする。
-//   node scripts/seed-local.mjs            （既定で ../pi/data を読む）
+//   node scripts/seed-local.mjs            （既定で device/data を読む）
 //   node scripts/seed-local.mjs /path/to/data
 // data/pending と data/uploaded の .json を集めて、写真・サムネイル・index.json を入れる。
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dataDir = resolve(process.argv[2] || join(here, "..", "..", "pi", "data"));
+const dataDir = resolve(process.argv[2] || join(here, "..", "..", "device", "data"));
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
