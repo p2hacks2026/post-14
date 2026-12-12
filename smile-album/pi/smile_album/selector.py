@@ -1,4 +1,4 @@
-"""10分枠のベスト選択。
+"""一定時間（既定3分）の枠のベスト選択。
 
 最初の笑顔候補が出た時点から window_sec の枠を始め、その間の暫定ベストを1枚だけ持つ。
 枠が終わったら確定して pending/ に写真・サムネイル・メタデータを置く。
@@ -35,7 +35,7 @@ class Best:
 
 
 class BestShotSelector:
-    def __init__(self, data_dir: str | Path, window_sec: float = 600,
+    def __init__(self, data_dir: str | Path, window_sec: float = 180,
                  thumb_size: int = 400, jpeg_quality: int = 90, clock=time.time):
         self.data_dir = Path(data_dir)
         self.candidate_dir = self.data_dir / "candidate"
