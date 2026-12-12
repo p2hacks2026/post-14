@@ -215,27 +215,28 @@ fn timeline(rows: &[Row], out: &str) -> R<()> {
 // ---------- 2. 口角の値と笑顔の質での分布の違い ----------
 fn separation(nat: &[&Row], fake: &[&Row], out: &str) -> R<()> {
     let path = format!("{out}/chart_separation.svg");
-    let root = SVGBackend::new(&path, (W, 1160)).into_drawing_area();
+    let root = SVGBackend::new(&path, (W, 1220)).into_drawing_area();
     let body = header(
         &root,
         "自然な笑顔と作り笑いは、どの値なら分かれるか",
         &format!("笑顔として扱ったフレームを、自然な笑顔 {} 枚は上向き、作り笑い {} 枚は下向きに並べた。\n上下の山がずれているほど、その値で見分けやすい。", nat.len(), fake.len()),
     )?;
-    footer(&root, "見分けられる確率は、自然な笑顔と作り笑いから1枚ずつ選んだとき、自然な笑顔のほうが高くなる割合。")?;
+    footer(&root, "見分けられる確率は、自然な笑顔と作り笑いを1枚ずつ並べたとき、自然な笑顔のほうに高い値が付く割合。")?;
     let body = body.margin(0, 90, 20, 20);
     let (l, r) = body.split_horizontally(990);
 
     type F = fn(&Row) -> f64;
-    let panels: [(&Area, &str, &str, F, f64, f64, usize); 2] = [
-        (&l, "最初の方式：口角の値だけ", "口角の値（mouthSmile）", |r| r.smile, 0.5, 1.0, 20),
-        (&r, "今の方式：笑顔の質", "笑顔の質（目の細まり ＋ 喜びの確率 ＋ 口の開き）", |r| r.quality(), 1.3, 2.0, 21),
+    let panels: [(&Area, &str, &str, &str, F, f64, f64, usize); 2] = [
+        (&l, "最初の方式：口角の値だけ", "上下の山が同じあたりにある。作り笑いでも高い値が出てしまう", "口角の値（mouthSmile）", |r| r.smile, 0.5, 1.0, 20),
+        (&r, "今の方式：笑顔の質", "上下の山が左右に分かれた。自然な笑顔のほうが高い値になる", "笑顔の質（目の細まり ＋ 喜びの確率 ＋ 口の開き）", |r| r.quality(), 1.3, 2.0, 21),
     ];
-    for (area, title, xdesc, f, lo, hi, bins) in panels {
+    for (area, title, takeaway, xdesc, f, lo, hi, bins) in panels {
         let pn: Vec<f64> = nat.iter().map(|r| f(r)).collect();
         let pf: Vec<f64> = fake.iter().map(|r| f(r)).collect();
         let a = auc(&pn, &pf);
         area.draw_text(title, &font(34, INK), (26, 0))?;
-        area.draw_text(&format!("見分けられる確率 {a:.2}"), &at(font(38, BLUE_DARK), HPos::Left, VPos::Top), (26, 50))?;
+        area.draw_text(&format!("見分けられる確率 {a:.2}（100回中{:.0}回）", a * 100.0), &at(font(38, BLUE_DARK), HPos::Left, VPos::Top), (26, 50))?;
+        area.draw_text(takeaway, &at(font(28, INK), HPos::Left, VPos::Top), (26, 104))?;
         let w = (hi - lo) / bins as f64;
         let hist = |v: &[f64]| {
             let mut h = vec![0.0; bins];
@@ -248,7 +249,7 @@ fn separation(nat: &[&Row], fake: &[&Row], out: &str) -> R<()> {
         let (hn, hf) = (hist(&pn), hist(&pf));
         let ymax = hn.iter().chain(&hf).cloned().fold(0.0, f64::max);
         let ymax = (ymax / 10.0).ceil() * 10.0;
-        let mut c = ChartBuilder::on(&area.margin(120, 0, 0, 0))
+        let mut c = ChartBuilder::on(&area.margin(170, 0, 0, 0))
             .y_label_area_size(90)
             .x_label_area_size(90)
             .build_cartesian_2d(lo..hi, -ymax..ymax)?;
