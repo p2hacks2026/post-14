@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Smile Album 管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>SMILE ALBUM <span>管理</span></h1>
+      <p class="hint">写真をクリックすると、アルバムに表示するか隠すかを切り替えます。隠した写真は消えずに残るので、いつでも戻せます。</p>
+    </div>
+    <a class="back" href="/">アルバムを見る →</a>
+  </header>
+
+  <nav class="tools">
+    <div class="tabs" role="tablist">
+      <button type="button" data-filter="all" class="on">すべて</button>
+      <button type="button" data-filter="shown">表示中</button>
+      <button type="button" data-filter="hidden">非表示</button>
+    </div>
+    <span class="summary" id="summary"></span>
+  </nav>
+
+  <main id="list"><p class="empty">読み込み中…</p></main>
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>
